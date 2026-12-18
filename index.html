@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Hoja</title>
+<meta name="description" content="Procesador de texto simple, sin distracciones.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<main>
+  <div id="editor" class="is-empty" contenteditable="true" role="textbox" aria-multiline="true"
+       aria-label="Documento" spellcheck="true" autocapitalize="sentences" autocorrect="on"
+       inputmode="text" enterkeyhint="enter"></div>
+</main>
+
+<button id="menuBtn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="panel">
+  <i></i><i></i><i></i>
+</button>
+
+<section id="panel" hidden aria-label="Menú">
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" id="t-format" data-tab="format" aria-controls="tab-format">Formato</button>
+      <button type="button" role="tab" id="t-text" data-tab="text" aria-controls="tab-text">Texto</button>
+      <button type="button" role="tab" id="t-docs" data-tab="docs" aria-controls="tab-docs">Documentos</button>
+      <button type="button" role="tab" id="t-file" data-tab="file" aria-controls="tab-file">Archivo</button>
+    </div>
+    <button type="button" id="closeBtn" class="close" aria-label="Cerrar menú">×</button>
+  </div>
+
+  <div class="body">
+    <div id="tab-format" role="tabpanel" aria-labelledby="t-format" hidden>
+      <div class="tools">
+        <button type="button" class="chip" data-cmd="bold" aria-label="Negrita" aria-pressed="false"><b>N</b></button>
+        <button type="button" class="chip" data-cmd="italic" aria-label="Cursiva" aria-pressed="false"><i>K</i></button>
+        <button type="button" class="chip" data-cmd="underline" aria-label="Subrayado" aria-pressed="false"><u>S</u></button>
+        <button type="button" class="chip" data-cmd="undo">Deshacer</button>
+        <button type="button" class="chip" data-cmd="redo">Rehacer</button>
+      </div>
+      <div class="tools">
+        <button type="button" class="chip" data-block="h1" aria-pressed="false">Título</button>
+        <button type="button" class="chip" data-block="h2" aria-pressed="false">Subtítulo</button>
+        <button type="button" class="chip" data-block="p" aria-pressed="false">Párrafo</button>
+        <button type="button" class="chip" data-block="blockquote" aria-pressed="false">Cita</button>
+      </div>
+      <div class="tools">
+        <button type="button" class="chip" data-cmd="insertUnorderedList" aria-pressed="false">Lista</button>
+        <button type="button" class="chip" data-cmd="insertOrderedList" aria-pressed="false">Numerada</button>
+      </div>
+      <p id="count" class="hint"></p>
+    </div>
+
+    <div id="tab-text" role="tabpanel" aria-labelledby="t-text" hidden>
+      <label for="fontSel" class="first">Fuente</label>
+      <select id="fontSel"></select>
+      <div class="tools">
+        <button type="button" id="fontAdd" class="btn">Agregar fuente…</button>
+        <button type="button" id="fontDel" class="btn" hidden>Quitar fuente</button>
+      </div>
+      <p class="hint">Acepta archivos .ttf, .otf, .woff y .woff2 de tu teléfono. Quedan guardados dentro de la app.</p>
+      <label for="sizeR">Tamaño <output id="sizeO"></output></label>
+      <input type="range" id="sizeR" min="14" max="34" step="1">
+      <label for="lhR">Interlineado <output id="lhO"></output></label>
+      <input type="range" id="lhR" min="1.2" max="2.4" step="0.05">
+    </div>
+
+    <div id="tab-docs" role="tabpanel" aria-labelledby="t-docs" hidden>
+      <button type="button" id="newDoc" class="btn wide">Nuevo documento</button>
+      <ul id="docList" class="docs"></ul>
+    </div>
+
+    <div id="tab-file" role="tabpanel" aria-labelledby="t-file" hidden>
+      <div class="tools">
+        <button type="button" id="expTxt" class="btn">Guardar como .txt</button>
+        <button type="button" id="expPdf" class="btn">Guardar como PDF</button>
+      </div>
+      <p class="hint">Para el PDF se abre el cuadro de impresión: elige «Guardar como PDF» como destino.</p>
+      <div id="installRow" class="tools" hidden>
+        <button type="button" id="installBtn" class="btn">Instalar app</button>
+      </div>
+      <p id="installHint" class="hint">Para instalarla, abre el menú del navegador y elige «Instalar app» o «Añadir a la pantalla de inicio».</p>
+    </div>
+  </div>
+</section>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
+
+<script src="app.js"></script>
+</body>
+</html>

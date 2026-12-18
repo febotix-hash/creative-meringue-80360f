@@ -1,0 +1,291 @@
+/* Hoja: una página en blanco (o en negro) y nada más.
+   Diseño: la pantalla entera es la hoja. El menú vive en una hoja inferior
+   que solo aparece cuando se pide, y usa solo los colores del papel y la tinta. */
+
+:root {
+  --paper: #ffffff;
+  --ink: #1c1c1a;
+  --muted: #85857f;
+  --line: #e4e4df;
+  --ui: #f4f4f1;
+
+  --font: "Noto Serif", Georgia, "Times New Roman", serif;
+  --ui-font: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
+  --size: 19px;
+  --lh: 1.6;
+  --panel-h: 0px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #000000;
+    --ink: #dedcd5;
+    --muted: #7a7972;
+    --line: #242421;
+    --ui: #121211;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-bottom: calc(var(--panel-h) + 32px);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--ui-font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body:not(.ready) #editor { visibility: hidden; }
+
+button, select, input { font: inherit; color: inherit; }
+
+::selection { background: var(--ink); color: var(--paper); }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+#editor:focus-visible { outline: none; }
+
+/* ---------- La hoja ---------- */
+
+main { display: flex; justify-content: center; }
+
+#editor {
+  --ph: "Escribe…";
+  width: 100%;
+  max-width: 44rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 32px);
+  padding-bottom: 40vh;
+  padding-left: max(22px, env(safe-area-inset-left, 0px));
+  padding-right: max(22px, env(safe-area-inset-right, 0px));
+  font: var(--size) / var(--lh) var(--font);
+  caret-color: var(--ink);
+  overflow-wrap: break-word;
+  outline: none;
+}
+
+body.menu-open #editor { padding-bottom: calc(var(--panel-h) + 28px); }
+
+#editor.is-empty > :first-child::before {
+  content: var(--ph);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+#editor p { margin: 0 0 0.75em; min-height: 1em; }
+#editor h1 { margin: 0.2em 0 0.5em; font-size: 1.7em; line-height: 1.2; font-weight: 700; }
+#editor h2 { margin: 0.2em 0 0.5em; font-size: 1.3em; line-height: 1.25; font-weight: 700; }
+#editor blockquote {
+  margin: 0 0 0.75em;
+  padding-left: 1em;
+  border-left: 2px solid var(--muted);
+}
+#editor ul, #editor ol { margin: 0 0 0.75em; padding-left: 1.5em; }
+#editor li { margin: 0.1em 0; }
+
+/* ---------- Botón del menú ---------- */
+
+#menuBtn {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0.3;
+  cursor: pointer;
+}
+#menuBtn i { width: 4px; height: 4px; border-radius: 50%; background: var(--ink); }
+#menuBtn:hover, #menuBtn:focus-visible { opacity: 1; }
+
+/* ---------- Panel ---------- */
+
+#panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 40rem;
+  max-height: min(52dvh, 28rem);
+  margin-inline: auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--ui);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-inline: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+
+.tabs button {
+  flex: none;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+.close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 16px;
+}
+
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+
+.chip, .btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  font-size: 15px;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.wide { width: 100%; }
+.btn[data-armed] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.hint { margin: 4px 0 12px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+
+label {
+  display: flex;
+  justify-content: space-between;
+  margin: 18px 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+label.first { margin-top: 0; }
+output { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+select {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 10px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+input[type="range"] { width: 100%; accent-color: var(--ink); }
+
+/* ---------- Lista de documentos ---------- */
+
+.docs { margin: 12px 0 0; padding: 0; list-style: none; }
+
+.doc { display: flex; align-items: stretch; gap: 6px; border-bottom: 1px solid var(--line); }
+
+.doc-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.doc-open[aria-current="true"] .doc-title { font-weight: 700; }
+.doc-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.doc-sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.doc-del {
+  flex: none;
+  align-self: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.doc-del[data-armed] { background: var(--ink); color: var(--paper); }
+
+/* ---------- Aviso ---------- */
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--panel-h) + env(safe-area-inset-bottom, 0px) + 18px);
+  z-index: 6;
+  max-width: min(90vw, 28rem);
+  padding: 10px 14px;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ---------- Impresión / PDF ---------- */
+
+@media print {
+  :root { --paper: #fff; --ink: #000; --muted: #666; }
+  html, body { background: #fff; color: #000; }
+  #menuBtn, #panel, #toast { display: none !important; }
+  #editor {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    color: #000;
+  }
+  #editor.is-empty > :first-child::before { content: none; }
+  @page { margin: 20mm; }
+}
